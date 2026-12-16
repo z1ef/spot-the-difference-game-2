@@ -673,6 +673,315 @@ function paintObservatory(c, has, t) {
   circ(c, 146, 461, 3, '#c1443c'); circ(c, 168, 461, 3, '#3a6ea5'); circ(c, 188, 461, 3, '#2a9d8f');
 }
 
+/* ---------------------------------------------------------- 9 · Beach */
+function paintBeach(c, has, t) {
+  sky(c, '#5ec8f2', '#d8f6ff', 320);
+  circ(c, 110, 88, 34, '#ffd93b'); circ(c, 110, 88, 27, '#ffe873');
+  const drift = Math.sin(t * 0.25) * 5;
+  cloud(c, 320 + drift, 76, 0.9);
+  cloud(c, 660 - drift, 84, 1);
+  if (has('cloud')) ell(c, 660 - drift, 58, 26, 18, '#ffffff');
+  // kite
+  const kx = 560, ky = 120 + Math.sin(t * 1.6) * 5;
+  const kiteCol = has('kite') ? '#7b61c9' : '#e63946';
+  tri(c, kx, ky - 26, kx + 20, ky, kx, ky + 30, kiteCol);
+  tri(c, kx, ky - 26, kx - 20, ky, kx, ky + 30, has('kite') ? '#9d86e0' : '#ff8fab');
+  c.beginPath(); c.moveTo(kx, ky + 30);
+  c.quadraticCurveTo(kx - 14, ky + 62, kx + 4, ky + 92);
+  c.strokeStyle = '#5a6b8c'; c.lineWidth = 2.4; c.stroke();
+  // sea
+  const sg = c.createLinearGradient(0, 300, 0, 430);
+  sg.addColorStop(0, '#2fb3d8'); sg.addColorStop(1, '#7fd8e8');
+  c.fillStyle = sg; c.fillRect(0, 300, W, 130);
+  c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3;
+  for (let i = 0; i < 5; i++) {
+    const wy = 322 + i * 24, off = Math.sin(t * 1.4 + i) * 6;
+    c.beginPath();
+    for (let x = 0; x <= W; x += 40) c.lineTo(x + off, wy + Math.sin(x / 40 + i) * 3);
+    c.stroke();
+  }
+  // boat
+  const bx = 150, by = 352 + Math.sin(t * 1.8) * 3;
+  line(c, bx, by - 66, bx, by - 8, '#8a5a33', 5);
+  tri(c, bx + 4, by - 64, bx + 4, by - 14, bx + 44, by - 14, '#ffffff');
+  c.fillStyle = has('sail') ? '#2a9d8f' : '#e63946';
+  c.fillRect(bx + 4, by - 40, 26, 9);
+  tri(c, bx - 4, by - 58, bx - 4, by - 14, bx - 34, by - 14, '#ffe873');
+  c.beginPath(); c.moveTo(bx - 52, by - 10); c.lineTo(bx + 56, by - 10);
+  c.lineTo(bx + 38, by + 16); c.lineTo(bx - 36, by + 16); c.closePath();
+  c.fillStyle = '#c1443c'; c.fill();
+  // sand
+  c.fillStyle = '#f7e3ac'; c.fillRect(0, 424, W, 176);
+  ell(c, 200, 440, 300, 26, '#fbeec4'); ell(c, 620, 452, 280, 24, '#fbeec4');
+  // umbrella
+  const ux = 260;
+  line(c, ux, 470, ux - 8, 392, '#8a5a33', 6);
+  const umb = has('umbrella') ? '#2a9d8f' : '#ef476f';
+  c.beginPath(); c.arc(ux - 10, 404, 62, Math.PI, 0); c.closePath();
+  c.fillStyle = umb; c.fill();
+  c.beginPath(); c.arc(ux - 10, 404, 62, Math.PI, 0);
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 4; c.stroke();
+  circ(c, ux - 10, 338, 6, '#ffd93b');
+  // towel
+  c.save(); c.translate(430, 516); c.rotate(-0.06);
+  c.fillStyle = '#ffffff'; c.fillRect(-62, -20, 124, 40);
+  c.fillStyle = '#3a6ea5'; c.fillRect(-62, -20, 124, 9); c.fillRect(-62, 11, 124, 9);
+  c.restore();
+  // bucket
+  const bk = has('bucket') ? '#f2b705' : '#3a6ea5';
+  c.beginPath(); c.moveTo(502, 488); c.lineTo(538, 488); c.lineTo(532, 522); c.lineTo(508, 522); c.closePath();
+  c.fillStyle = bk; c.fill();
+  c.beginPath(); c.arc(520, 488, 18, Math.PI, 0); c.strokeStyle = bk; c.lineWidth = 4; c.stroke();
+  circ(c, 520, 482, 8, '#f7e3ac');
+  // crab
+  if (!has('crab')) {
+    const cx = 650, cy = 492;
+    ell(c, cx, cy, 24, 15, '#e4572e');
+    circ(c, cx - 26, cy - 12, 9, '#e4572e'); circ(c, cx + 26, cy - 12, 9, '#e4572e');
+    circ(c, cx - 8, cy - 16, 4, '#22304a'); circ(c, cx + 8, cy - 16, 4, '#22304a');
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++)
+      line(c, cx + s * 20, cy + 6 + i * 4, cx + s * 36, cy + 12 + i * 5, '#c1443c', 3.4);
+  }
+  // starfish + shells (seeded)
+  starShape(c, 120, 524, 16, '#f4842c'); circ(c, 120, 524, 4, '#ffd166');
+  const sh = rng(71);
+  for (let i = 0; i < 10; i++) {
+    const sx2 = 40 + sh() * 720, sy2 = 470 + sh() * 110;
+    ell(c, sx2, sy2, 7, 5, '#ffb3ba');
+  }
+}
+
+/* ---------------------------------------------------------- 10 · Farm */
+function paintFarm(c, has, t) {
+  sky(c, '#8fd3f7', '#e6f7ff', 360);
+  const sunR = has('sun') ? 22 : 32;
+  circ(c, 700, 82, sunR, '#ffd93b'); circ(c, 700, 82, sunR - 6, '#ffe873');
+  cloud(c, 160, 76, 0.9); cloud(c, 430, 60, 0.7);
+  ell(c, 160, 420, 380, 120, '#9ed08a'); ell(c, 660, 430, 360, 130, '#8cc47a');
+  c.fillStyle = '#7fb96e'; c.fillRect(0, 430, W, 170);
+  // barn
+  c.fillStyle = '#c1443c'; c.fillRect(90, 260, 210, 170);
+  tri(c, 76, 262, 195, 196, 314, 262, '#8d2f28');
+  c.fillStyle = '#ffffff'; c.fillRect(160, 340, 70, 90);
+  line(c, 160, 340, 230, 430, '#c1443c', 7); line(c, 230, 340, 160, 430, '#c1443c', 7);
+  c.fillStyle = has('window') ? '#ffd93b' : '#5a6b8c'; c.fillRect(180, 286, 30, 30);
+  c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.strokeRect(180, 286, 30, 30);
+  // silo
+  c.fillStyle = '#b8c4d4'; c.fillRect(330, 230, 56, 200);
+  c.beginPath(); c.arc(358, 230, 28, Math.PI, 0); c.fillStyle = '#8d99ae'; c.fill();
+  // windmill
+  const wx = 620, wy = 172;
+  tri(c, wx - 26, 430, wx + 26, 430, wx, wy + 30, '#8a5a33');
+  c.save(); c.translate(wx, wy); c.rotate(t * 0.35);
+  for (let i = 0; i < 4; i++) {
+    c.save(); c.rotate((i * Math.PI) / 2);
+    c.fillStyle = has('windmill') && i === 0 ? '#e63946' : '#f7e3c3';
+    c.fillRect(-7, -54, 14, 46); c.restore();
+  }
+  c.restore(); circ(c, wx, wy, 9, '#5a6b8c');
+  // fence
+  c.fillStyle = '#a9743f';
+  for (let x = 20; x < 790; x += 44) c.fillRect(x, 424, 9, 44);
+  c.fillRect(10, 436, 780, 8);
+  // rooster on the fence
+  if (!has('rooster')) {
+    const rx = 540, ry = 410;
+    ell(c, rx, ry, 16, 12, '#ffffff'); circ(c, rx + 14, ry - 10, 8, '#ffffff');
+    circ(c, rx + 15, ry - 19, 5, '#e63946');
+    tri(c, rx - 14, ry - 6, rx - 28, ry - 22, rx - 8, ry - 14, '#2a9d8f');
+    tri(c, rx + 21, ry - 11, rx + 28, ry - 8, rx + 21, ry - 6, '#f2b705');
+  }
+  // cow
+  const cx = 430, cy = 478;
+  ell(c, cx, cy, 62, 34, '#ffffff');
+  circ(c, cx + 66, cy - 14, 22, '#ffffff');
+  ell(c, cx + 76, cy - 4, 12, 9, '#ffb3ba');
+  circ(c, cx + 62, cy - 20, 3.4, '#22304a');
+  ell(c, cx - 30, cy - 12, 18, 12, '#22304a');
+  if (!has('cowspot')) ell(c, cx + 16, cy + 8, 15, 10, '#22304a');
+  for (const lx of [-42, -16, 26, 48]) c.fillRect(cx + lx - 5, cy + 26, 10, 30);
+  // pig
+  ell(c, 250, 528, 34, 20, '#ffb3ba'); circ(c, 282, 518, 14, '#ffb3ba');
+  ell(c, 290, 522, 7, 5.4, '#ff8fab'); circ(c, 280, 514, 2.6, '#22304a');
+  // hay bales
+  const bale = (x, y) => {
+    circ(c, x, y, 24, '#f2c94c'); circ(c, x, y, 16, '#e8b93e'); circ(c, x, y, 8, '#f2c94c');
+  };
+  bale(140, 512);
+  if (!has('hay')) bale(700, 508);
+  // grass tufts (seeded)
+  const g = rng(83);
+  for (let i = 0; i < 34; i++) {
+    const gx = g() * W, gy = 470 + g() * 120;
+    line(c, gx, gy, gx - 3, gy - 9, '#5da653', 2.4);
+  }
+}
+
+/* ---------------------------------------------------------- 11 · Rainy City */
+function paintCity(c, has, t) {
+  sky(c, '#3d4a6b', '#6b7fa8', 470);
+  circ(c, 96, 74, 22, '#e8ecf5'); circ(c, 104, 68, 18, '#3d4a6b');
+  // buildings
+  const buildings = [
+    { x: 30, w: 150, h: 330, col: '#2e3a57' },
+    { x: 210, w: 170, h: 390, col: '#37466a' },
+    { x: 410, w: 150, h: 300, col: '#2e3a57' },
+    { x: 590, w: 180, h: 360, col: '#404f78' },
+  ];
+  const wr = rng(97);
+  const litCells = new Set();
+  for (let i = 0; i < 26; i++) litCells.add(Math.floor(wr() * 90));
+  let cell = 0;
+  for (const b of buildings) {
+    c.fillStyle = b.col; c.fillRect(b.x, 470 - b.h, b.w, b.h);
+    for (let wy = 470 - b.h + 22; wy < 448; wy += 34) {
+      for (let wx = b.x + 16; wx < b.x + b.w - 20; wx += 32) {
+        cell += 1;
+        c.fillStyle = litCells.has(cell) ? '#ffd93b' : '#54648c';
+        c.fillRect(wx, wy, 16, 20);
+      }
+    }
+  }
+  // the one window that changes (drawn over the grid at a fixed cell)
+  c.fillStyle = has('window') ? '#ffd93b' : '#54648c';
+  c.fillRect(142, 162, 16, 20);
+  // neon star sign
+  starShape(c, 430, 150, 24, has('sign') ? '#5ec8f2' : '#ff8fab');
+  circ(c, 430, 150, 6, '#ffffff');
+  // street
+  c.fillStyle = '#39415a'; c.fillRect(0, 470, W, 130);
+  c.fillStyle = '#e8ecf5';
+  for (let x = 40; x < W; x += 90) c.fillRect(x, 532, 46, 8);
+  // puddle
+  ell(c, 150, 540, 52, 13, '#5ec8f2');
+  if (!has('puddle')) {
+    c.beginPath(); c.ellipse(150, 540, 30, 8, 0, 0, Math.PI * 2);
+    c.strokeStyle = '#dff4ff'; c.lineWidth = 2.4; c.stroke();
+    c.beginPath(); c.ellipse(150, 540, 16, 4.6, 0, 0, Math.PI * 2); c.stroke();
+  }
+  // bus
+  const bx = 300, by = 452;
+  rr(c, bx - 105, by - 52, 210, 84, 12); c.fillStyle = '#f2b705'; c.fill();
+  c.fillStyle = '#22304a';
+  for (let i = 0; i < 5; i++) c.fillRect(bx - 88 + i * 38, by - 40, 28, 24);
+  c.fillStyle = '#e4572e'; c.fillRect(bx - 105, by + 2, 210, 12);
+  rr(c, bx + 52, by - 12, 40, 22, 4); c.fillStyle = has('bus') ? '#2a9d8f' : '#ffffff'; c.fill();
+  circ(c, bx + 72, by - 1, 6, '#22304a');
+  circ(c, bx - 66, by + 34, 15, '#22304a'); circ(c, bx + 66, by + 34, 15, '#22304a');
+  circ(c, bx - 66, by + 34, 6, '#e8ecf5'); circ(c, bx + 66, by + 34, 6, '#e8ecf5');
+  // traffic light
+  c.fillStyle = '#22304a'; c.fillRect(634, 300, 12, 170);
+  rr(c, 620, 226, 40, 92, 10); c.fillStyle = '#22304a'; c.fill();
+  circ(c, 640, 246, 11, has('light') ? '#e63946' : '#5a2b2b');
+  circ(c, 640, 272, 11, '#6b5a2b');
+  circ(c, 640, 298, 11, has('light') ? '#2b4a3a' : '#2ecc71');
+  // pedestrian with umbrella
+  const px = 520;
+  c.beginPath(); c.arc(px, 442, 46, Math.PI, 0); c.closePath();
+  c.fillStyle = has('umbrella') ? '#c77dff' : '#e63946'; c.fill();
+  line(c, px, 442, px, 500, '#22304a', 5);
+  circ(c, px, 462, 10, '#f7c59f');
+  rr(c, px - 11, 472, 22, 34, 7); c.fillStyle = '#3a6ea5'; c.fill();
+  line(c, px - 4, 506, px - 8, 534, '#22304a', 6); line(c, px + 5, 506, px + 11, 534, '#22304a', 6);
+  // cat sheltering by the wall
+  if (!has('cat')) cat(c, 720, 492, 0.8, '#f4842c');
+  // rain (deterministic given t, identical on both sides)
+  const rr2 = rng(113);
+  c.strokeStyle = 'rgba(200,225,255,.55)'; c.lineWidth = 2;
+  for (let i = 0; i < 70; i++) {
+    const rx = rr2() * W, ry = (rr2() * H + t * 260) % H;
+    c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 4, ry + 13); c.stroke();
+  }
+}
+
+/* ---------------------------------------------------------- 12 · Coral Reef */
+function paintReef(c, has, t) {
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1b8fb8'); g.addColorStop(1, '#0b4a73');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,.10)';
+  for (let i = 0; i < 4; i++) {
+    c.beginPath();
+    c.moveTo(90 + i * 180, 0); c.lineTo(150 + i * 180, 0);
+    c.lineTo(230 + i * 180, 470); c.lineTo(150 + i * 180, 470);
+    c.closePath(); c.fill();
+  }
+  // sand floor
+  c.fillStyle = '#e8d49a'; c.fillRect(0, 520, W, 80);
+  ell(c, 200, 528, 300, 20, '#f2e2b2'); ell(c, 620, 534, 280, 18, '#f2e2b2');
+  // main fish
+  const fx = 300, fy = 200 + Math.sin(t * 2) * 5;
+  const fishCol = has('fish') ? '#c77dff' : '#f4842c';
+  ell(c, fx, fy, 34, 18, fishCol);
+  tri(c, fx - 30, fy, fx - 52, fy - 16, fx - 52, fy + 16, fishCol);
+  circ(c, fx + 18, fy - 4, 4, '#22304a');
+  c.beginPath(); c.arc(fx + 8, fy, 12, -1.1, 1.1);
+  c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.stroke();
+  // small fish (seeded, static layout)
+  const sf = rng(127);
+  for (let i = 0; i < 8; i++) {
+    const sx = 60 + sf() * 680, sy = 70 + sf() * 300;
+    if (Math.hypot(sx - fx, sy - fy) < 90) continue;
+    ell(c, sx, sy, 13, 7, '#ffd166');
+    tri(c, sx - 11, sy, sx - 20, sy - 7, sx - 20, sy + 7, '#ffd166');
+  }
+  // bubbles
+  const bub = (x, y, r) => {
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.stroke();
+    circ(c, x - r * 0.3, y - r * 0.3, r * 0.24, 'rgba(255,255,255,.7)');
+  };
+  bub(424, 176, 9); bub(438, 152, 12); bub(428, 124, 8);
+  if (has('bubbles')) { bub(452, 132, 10); bub(444, 104, 7); }
+  // turtle
+  if (!has('turtle')) {
+    const tx = 560, ty = 300 + Math.sin(t * 1.3) * 4;
+    ell(c, tx, ty, 46, 30, '#2a9d8f');
+    ell(c, tx, ty, 34, 21, '#57bb8f');
+    circ(c, tx + 52, ty - 6, 13, '#57bb8f');
+    circ(c, tx + 57, ty - 10, 3, '#22304a');
+    ell(c, tx - 30, ty + 24, 15, 7, '#2a9d8f', 0.6);
+    ell(c, tx + 28, ty + 24, 15, 7, '#2a9d8f', -0.6);
+    circ(c, tx - 8, ty - 6, 7, '#1d7a6e'); circ(c, tx + 12, ty + 6, 6, '#1d7a6e');
+  }
+  // coral
+  const coralCol = has('coral') ? '#5ec8f2' : '#ff8fab';
+  for (const [ox, oy, s] of [[140, 500, 1], [112, 512, 0.7], [172, 514, 0.8]]) {
+    line(c, ox, oy, ox - 8 * s, oy - 44 * s, coralCol, 9 * s);
+    line(c, ox, oy, ox + 12 * s, oy - 36 * s, coralCol, 8 * s);
+    line(c, ox - 8 * s, oy - 44 * s, ox - 20 * s, oy - 62 * s, coralCol, 6 * s);
+    circ(c, ox - 20 * s, oy - 62 * s, 5 * s, coralCol);
+    circ(c, ox + 12 * s, oy - 36 * s, 5 * s, coralCol);
+  }
+  // clam with pearl
+  ell(c, 240, 528, 30, 12, '#c77dff');
+  c.beginPath(); c.ellipse(240, 520, 30, 13, 0, Math.PI, 0);
+  c.fillStyle = '#9d86e0'; c.fill();
+  if (!has('pearl')) { circ(c, 240, 516, 9, '#ffffff'); circ(c, 237, 513, 3, '#ffe9f3'); }
+  // starfish
+  starShape(c, 520, 548, 17, has('star') ? '#2a9d8f' : '#f4842c');
+  circ(c, 520, 548, 4, '#ffd166');
+  // treasure chest
+  const chx = 680, chy = 512;
+  c.fillStyle = '#8a5a33'; c.fillRect(chx - 38, chy - 16, 76, 34);
+  if (has('chest')) {
+    c.save(); c.translate(chx - 38, chy - 16); c.rotate(-0.9);
+    c.fillStyle = '#a9743f'; c.fillRect(0, -18, 76, 18); c.restore();
+    circ(c, chx - 12, chy - 18, 7, '#ffd93b'); circ(c, chx + 8, chy - 20, 8, '#ffd93b');
+    circ(c, chx + 24, chy - 16, 6, '#ffd93b');
+  } else {
+    c.beginPath(); c.arc(chx, chy - 16, 38, Math.PI, 0); c.closePath();
+    c.fillStyle = '#a9743f'; c.fill();
+  }
+  c.fillStyle = '#f2b705'; c.fillRect(chx - 7, chy - 14, 14, 16);
+  // seaweed
+  for (const wx of [60, 340, 620, 760]) {
+    c.beginPath(); c.moveTo(wx, 540);
+    c.quadraticCurveTo(wx - 12, 490, wx + 4, 448);
+    c.strokeStyle = '#2e9e6b'; c.lineWidth = 7; c.stroke();
+  }
+}
+
 export const LEVELS = [
   {
     id: 'garden', name: 'Sunny Garden', par: 90, paint: paintGarden,
@@ -682,6 +991,17 @@ export const LEVELS = [
       { id: 'cloud', x: 648, y: 62, r: 34, label: 'An extra puff joined the cloud' },
       { id: 'flowers', x: 140, y: 484, r: 34, label: 'A tulip went missing from the bed' },
       { id: 'can', x: 436, y: 450, r: 52, label: 'The watering can turned teal' },
+    ],
+  },
+  {
+    id: 'beach', name: 'Beach Day', par: 120, paint: paintBeach,
+    diffs: [
+      { id: 'cloud', x: 660, y: 64, r: 34, label: 'An extra puff joined the cloud' },
+      { id: 'kite', x: 560, y: 120, r: 34, label: 'The kite turned purple' },
+      { id: 'sail', x: 150, y: 318, r: 36, label: 'The sail stripe changed colour' },
+      { id: 'umbrella', x: 250, y: 390, r: 68, label: 'The beach umbrella turned teal' },
+      { id: 'bucket', x: 520, y: 498, r: 34, label: 'The bucket turned yellow' },
+      { id: 'crab', x: 650, y: 490, r: 38, label: 'The crab scuttled away' },
     ],
   },
   {
@@ -704,6 +1024,17 @@ export const LEVELS = [
       { id: 'lamp', x: 262, y: 152, r: 46, label: 'The hanging lamp went out' },
       { id: 'plant', x: 706, y: 444, r: 30, label: 'A plant leaf disappeared' },
       { id: 'menu', x: 360, y: 120, r: 28, label: 'A star appeared on the menu board' },
+    ],
+  },
+  {
+    id: 'farm', name: 'Cozy Farm', par: 130, paint: paintFarm,
+    diffs: [
+      { id: 'sun', x: 700, y: 82, r: 40, label: 'The sun shrank a little' },
+      { id: 'window', x: 195, y: 301, r: 30, label: 'The barn window lit up' },
+      { id: 'windmill', x: 620, y: 172, r: 58, label: 'A windmill blade turned red' },
+      { id: 'rooster', x: 540, y: 406, r: 32, label: 'The rooster hopped off the fence' },
+      { id: 'cowspot', x: 446, y: 486, r: 34, label: 'The cow lost a spot' },
+      { id: 'hay', x: 700, y: 508, r: 38, label: 'A hay bale rolled away' },
     ],
   },
   {
@@ -740,7 +1071,6 @@ export const LEVELS = [
       { id: 'tent', x: 610, y: 406, r: 52, label: 'The tent stripe changed colour' },
       { id: 'ripple', x: 360, y: 490, r: 30, label: 'A pond ripple disappeared' },
       { id: 'bird', x: 420, y: 118, r: 26, label: 'A bird flew off' },
-      { id: 'rock', x: 700, y: 512, r: 28, label: 'A rock changed colour' },
     ],
   },
   {
@@ -753,7 +1083,30 @@ export const LEVELS = [
       { id: 'clock', x: 520, y: 120, r: 28, label: 'The wall clock changed time' },
       { id: 'plant', x: 724, y: 472, r: 28, label: 'A plant leaf is missing' },
       { id: 'frame', x: 110, y: 462, r: 28, label: 'The sun left the painting' },
-      { id: 'shade', x: 560, y: 362, r: 28, label: 'Dots appeared on the lampshade' },
+    ],
+  },
+  {
+    id: 'city', name: 'Rainy City', par: 150, paint: paintCity,
+    diffs: [
+      { id: 'window', x: 150, y: 172, r: 26, label: 'A tower window lit up' },
+      { id: 'sign', x: 430, y: 150, r: 32, label: 'The neon star changed colour' },
+      { id: 'light', x: 640, y: 272, r: 48, label: 'The traffic light turned red' },
+      { id: 'bus', x: 372, y: 451, r: 32, label: 'The bus route sign changed colour' },
+      { id: 'umbrella', x: 520, y: 430, r: 48, label: 'The umbrella turned purple' },
+      { id: 'puddle', x: 150, y: 540, r: 36, label: 'The puddle ripples faded' },
+      { id: 'cat', x: 722, y: 486, r: 42, label: 'The cat slipped away from the wall' },
+    ],
+  },
+  {
+    id: 'reef', name: 'Coral Reef', par: 160, paint: paintReef,
+    diffs: [
+      { id: 'fish', x: 294, y: 200, r: 50, label: 'The big fish turned purple' },
+      { id: 'bubbles', x: 440, y: 132, r: 40, label: 'Extra bubbles rose up' },
+      { id: 'turtle', x: 566, y: 300, r: 64, label: 'The turtle swam away' },
+      { id: 'coral', x: 140, y: 468, r: 48, label: 'The coral turned blue' },
+      { id: 'pearl', x: 240, y: 518, r: 32, label: 'The pearl vanished from the clam' },
+      { id: 'star', x: 520, y: 548, r: 30, label: 'The starfish changed colour' },
+      { id: 'chest', x: 676, y: 482, r: 60, label: 'The treasure chest opened' },
     ],
   },
   {
@@ -765,12 +1118,11 @@ export const LEVELS = [
       { id: 'ring', x: 330, y: 182, r: 46, label: 'The planet ring tilted and changed colour' },
       { id: 'comet', x: 158, y: 248, r: 42, label: 'The comet tail shrank' },
       { id: 'dome', x: 585, y: 380, r: 48, label: 'The dome slit opened' },
-      { id: 'meteor', x: 682, y: 236, r: 24, label: 'A meteor streak vanished' },
       { id: 'nebula', x: 430, y: 92, r: 60, label: 'The nebula changed hue' },
-      { id: 'sat', x: 260, y: 299, r: 22, label: 'The satellite light went dark' },
     ],
   },
 ];
 
-// 5 + 6 + 6 + 7 + 7 + 8 + 8 + 9 = 56 planted differences across the eight scenes.
+// 5 + 6 + 6 + 6 + 6 + 7 + 7 + 7 + 7 + 7 + 7 + 7 = 78 planted differences
+// across the twelve scenes, each scene holding five to seven changes.
 export const TOTAL_DIFFS = LEVELS.reduce((n, l) => n + l.diffs.length, 0);

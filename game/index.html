@@ -13,7 +13,7 @@
     <div class="brand-mark" aria-hidden="true"><span class="ring-a"></span><span class="ring-b"></span></div>
     <div>
       <h1>Double Take</h1>
-      <p class="tagline">Spot the difference · 8 scenes · 56 hidden changes</p>
+      <p class="tagline">Spot the difference · 12 scenes · 78 hidden changes</p>
     </div>
   </div>
   <div class="top-actions">
@@ -27,11 +27,15 @@
   <div class="stat"><span class="stat-label">Found</span><strong id="stat-found">0 / 5</strong></div>
   <div class="stat"><span class="stat-label">Score</span><strong id="stat-score">0</strong></div>
   <div class="stat"><span class="stat-label">Time</span><strong id="stat-time">0:00</strong></div>
+  <div class="stat"><span class="stat-label">Par</span><strong id="stat-par">1:30</strong></div>
   <div class="stat"><span class="stat-label">Streak</span><strong id="stat-streak">×0</strong></div>
   <div class="stat"><span class="stat-label">Mistakes</span><strong id="stat-mistakes">0</strong></div>
 </section>
 
-<div class="progress-wrap" aria-hidden="true"><div id="progress" class="progress"></div></div>
+<div class="progress-row">
+  <div class="progress-wrap" aria-hidden="true"><div id="progress" class="progress"></div></div>
+  <div id="pips" class="pips" aria-hidden="true"></div>
+</div>
 
 <main id="stage" class="stage" tabindex="0" aria-label="Game stage. Use arrow keys to move the ring, Enter to mark a difference, Tab to switch picture.">
   <figure class="panel">
@@ -66,6 +70,12 @@
     <p id="overlay-kicker" class="kicker">A spot-the-difference game</p>
     <h2 id="overlay-title">Double Take</h2>
     <p id="overlay-body">Two pictures, a handful of sneaky changes. Find them all before your streak cools down.</p>
+    <ul id="overlay-instructions" class="instructions">
+      <li><strong>Tap either picture</strong> where the two scenes disagree — a green ring marks the change on both sides.</li>
+      <li><strong>Chain finds</strong> for streak bonuses; wrong taps cost points and time, near misses cost less.</li>
+      <li><strong>Stuck?</strong> A hint (−60 pts) pulses a ring around a hidden change. Beat par for a time bonus and stars.</li>
+    </ul>
+    <div id="overlay-lines" class="lines" hidden></div>
     <div id="overlay-stars" class="stars" aria-hidden="true"></div>
     <div class="card-actions">
       <button id="btn-primary" class="btn primary big" type="button">Play</button>
@@ -82,10 +92,10 @@
     <ul class="how-list">
       <li><strong>Click either picture</strong> where the two scenes disagree. A green ring marks the spot on both sides.</li>
       <li><strong>Chain finds</strong> to build a streak: each find pays 100 points plus a streak bonus.</li>
-      <li><strong>Wrong clicks</strong> cost 30 points, break your streak, and add 3 seconds to the clock.</li>
-      <li><strong>Hints</strong> (3 per scene) pulse a ring around a hidden change for 60 points.</li>
-      <li><strong>Beat the par time</strong> for a time bonus and up to three stars per scene.</li>
-      <li>Later scenes hide more changes, and smaller ones. All eight scenes hold 57 differences.</li>
+      <li><strong>Wrong clicks</strong> cost 30 points, break your streak, and add 3 seconds to the clock. A near miss — just outside a ring — costs only 10 and tells you you're warm.</li>
+      <li><strong>Hints</strong> (3 per scene) pulse a ring around a hidden change for 60 points and name the corner of the picture to search.</li>
+      <li><strong>Beat the par time</strong> for a time bonus and up to three stars per scene. The clock turns gold as par approaches and red once it passes.</li>
+      <li>Twelve scenes hold 78 differences, five to seven per scene, each one well clear of the others.</li>
     </ul>
     <div class="card-actions"><button id="btn-how-close" class="btn primary big" type="button">Got it</button></div>
   </div>

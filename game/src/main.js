@@ -31,6 +31,12 @@ const state = {
   hintPulse: null, // {diff, until}
   cursor: { side: 'right', x: 400, y: 300, visible: false },
   misses: [], // {side,x,y,until}
+  popups: [], // {side,x,y,text,color,born}
+  bursts: [], // {x,y,vx,vy,born,color}
+  totalTime: 0,
+  totalMistakes: 0,
+  totalHints: 0,
+  best: 0,
   confetti: [],
   sound: true,
   unlocked: 1,
@@ -42,12 +48,13 @@ try {
   if (saved.unlocked) state.unlocked = Math.min(saved.unlocked, LEVELS.length);
   if (saved.stars) state.stars = saved.stars;
   if (saved.sound === false) state.sound = false;
+  if (saved.best) state.best = saved.best;
 } catch { /* fresh start */ }
 
 function save() {
   try {
     localStorage.setItem('double-take', JSON.stringify({
-      unlocked: state.unlocked, stars: state.stars, sound: state.sound,
+      unlocked: state.unlocked, stars: state.stars, sound: state.sound, best: state.best,
     }));
   } catch { /* storage unavailable */ }
 }
@@ -133,6 +140,28 @@ function render(now) {
       ctx.beginPath(); ctx.arc(state.cursor.x, state.cursor.y, 3, 0, Math.PI * 2);
       ctx.fillStyle = '#f2b705'; ctx.fill();
     }
+    // find bursts (sparkles around a fresh ring)
+    for (const b of state.bursts) {
+      const age = FROZEN ? 0.28 : (now - b.born) / 1000;
+      if (age > 0.6) continue;
+      ctx.globalAlpha = 1 - age / 0.6;
+      circ2(ctx, b.x + b.vx * age, b.y + b.vy * age + 60 * age * age, 3.4, b.color);
+      ctx.globalAlpha = 1;
+    }
+    // floating score popups
+    for (const p of state.popups) {
+      if (p.side !== side) continue;
+      const age = FROZEN ? 0.4 : (now - p.born) / 1000;
+      if (age > 1.1) continue;
+      ctx.globalAlpha = 1 - age / 1.1;
+      ctx.font = '800 26px "Avenir Next", "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+      const py = p.y - 34 - age * 46;
+      ctx.strokeText(p.text, p.x, py);
+      ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, py);
+      ctx.globalAlpha = 1;
+    }
     // confetti
     for (const p of state.confetti) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
@@ -140,6 +169,32 @@ function render(now) {
       ctx.restore();
     }
   }
+}
+
+function circ2(ctx, x, y, r, fill) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill; ctx.fill();
+}
+
+function addPopup(side, x, y, text, color) {
+  state.popups.push({ side, x, y, text, color, born: performance.now() });
+}
+
+function addBurst(x, y) {
+  const colors = ['#2a9d8f', '#f2b705', '#ff8fab', '#57bb68'];
+  const born = performance.now();
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + (i % 3) * 0.2;
+    const sp = 60 + (i % 4) * 26;
+    state.bursts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, born, color: colors[i % 4] });
+  }
+}
+
+function shakeCanvas(side) {
+  const wrap = (side === 'left' ? leftCanvas : rightCanvas).parentElement;
+  wrap.classList.remove('shake');
+  void wrap.offsetWidth; // restart the animation
+  wrap.classList.add('shake');
 }
 
 /* -------------------------------------------------------------------- HUD */
@@ -159,7 +214,18 @@ function updateHud() {
   $('stat-level').textContent = `${state.levelIndex + 1} · ${lv.name}`;
   $('stat-found').textContent = `${state.found.size} / ${lv.diffs.length}`;
   $('stat-score').textContent = String(state.complete ? state.totalScore : state.totalScore + state.score);
-  $('stat-time').textContent = fmtTime(state.elapsed + state.penalty);
+  const clock = state.elapsed + state.penalty;
+  const timeEl = $('stat-time');
+  timeEl.textContent = fmtTime(clock);
+  timeEl.className = clock > lv.par ? 'over-par' : clock > lv.par - 20 ? 'near-par' : '';
+  $('stat-par').textContent = fmtTime(lv.par);
+  const pips = $('pips');
+  pips.innerHTML = '';
+  lv.diffs.forEach((d) => {
+    const s = document.createElement('span');
+    s.className = state.found.has(d.id) ? 'pip on' : 'pip';
+    pips.appendChild(s);
+  });
   $('stat-streak').textContent = `×${state.streak}`;
   $('stat-mistakes').textContent = String(state.mistakes);
   $('hint-count').textContent = String(state.hintsLeft);
@@ -199,10 +265,24 @@ function renderLevelButtons() {
 }
 
 /* ----------------------------------------------------------------- overlay */
-function showOverlay({ kicker, title, body, primary, secondary = null, stars = 0 }) {
+function showOverlay({ kicker, title, body, primary, secondary = null, stars = 0, lines = null, instructions = false }) {
   $('overlay-kicker').textContent = kicker;
   $('overlay-title').textContent = title;
   $('overlay-body').textContent = body;
+  const box = $('overlay-lines');
+  if (lines && lines.length) {
+    box.hidden = false;
+    box.innerHTML = '';
+    for (const [k, v] of lines) {
+      const row = document.createElement('div');
+      row.className = 'line-row';
+      const ks = document.createElement('span'); ks.textContent = k;
+      const vs = document.createElement('strong'); vs.textContent = v;
+      row.append(ks, vs);
+      box.appendChild(row);
+    }
+  } else box.hidden = true;
+  $('overlay-instructions').hidden = !instructions;
   $('overlay-stars').innerHTML = stars
     ? '★★★'.slice(0, stars) + `<span class="off">${'★★★'.slice(stars)}</span>`
     : '';
@@ -229,7 +309,10 @@ function startLevel(i) {
   state.complete = false;
   state.hintPulse = null;
   state.misses = [];
+  state.popups = [];
+  state.bursts = [];
   state.confetti = [];
+  $('stage').classList.remove('paused');
   state.cursor = { side: 'right', x: 400, y: 300, visible: false };
   hideOverlay();
   toast(`${level().name}: find ${level().diffs.length} differences. Par ${fmtTime(level().par)}.`);
@@ -261,20 +344,44 @@ function completeLevel() {
   if (timeUsed > lv.par * 1.8 && stars > 1) stars -= 1;
   state.stars[lv.id] = Math.max(state.stars[lv.id] || 0, stars);
   state.unlocked = Math.min(LEVELS.length, Math.max(state.unlocked, state.levelIndex + 2));
+  state.totalTime += timeUsed;
+  state.totalMistakes += state.mistakes;
+  state.totalHints += state.hintsUsed;
+  const last = state.levelIndex === LEVELS.length - 1;
+  if (last && state.totalScore > state.best) state.best = state.totalScore;
   save();
   spawnConfetti();
   sfx.win();
-  const last = state.levelIndex === LEVELS.length - 1;
   const totalStars = Object.values(state.stars).reduce((a, b) => a + b, 0);
+  const lines = last
+    ? [
+        ['Differences found', `${TOTAL_DIFFS} / ${TOTAL_DIFFS}`],
+        ['Total time', fmtTime(state.totalTime)],
+        ['Mistakes', String(state.totalMistakes)],
+        ['Hints used', String(state.totalHints)],
+        ['Stars', `${totalStars} / ${LEVELS.length * 3}`],
+        ['Final score', String(state.totalScore)],
+        ['Best score', String(state.best)],
+      ]
+    : [
+        ['Differences', `${lv.diffs.length} / ${lv.diffs.length}`],
+        ['Time', `${fmtTime(timeUsed)} · par ${fmtTime(lv.par)}`],
+        ['Time bonus', `+${bonus}`],
+        ['Mistakes', String(state.mistakes)],
+        ['Hints used', String(state.hintsUsed)],
+        ['Scene score', String(state.score)],
+        ['Total score', String(state.totalScore)],
+      ];
   showOverlay({
-    kicker: last ? 'All scenes complete' : 'Scene complete',
+    kicker: last ? 'All twelve scenes complete' : 'Scene complete',
     title: last ? 'Sharp eyes, champion!' : `${lv.name} solved!`,
     body: last
-      ? `You found all ${TOTAL_DIFFS} differences across eight scenes. Final score ${state.totalScore}, ${totalStars} of ${LEVELS.length * 3} stars.`
-      : `All ${lv.diffs.length} differences found in ${fmtTime(timeUsed)} (par ${fmtTime(lv.par)}). Time bonus +${bonus}. Score ${state.totalScore}.`,
+      ? 'Every planted change across all twelve scenes, found. Here is the full run:'
+      : 'Clean sweep — every difference ringed. Here is how the scene went:',
     primary: last ? 'Play again' : 'Next scene',
     secondary: 'Replay scene',
     stars,
+    lines,
   });
   updateHud();
 }
@@ -292,6 +399,8 @@ function markAt(side, x, y) {
     state.score += gain;
     state.hintPulse = null;
     sfx.find();
+    addPopup(side, hit.x, hit.y, `+${gain}`, '#1d7a6e');
+    addBurst(hit.x, hit.y);
     const left = level().diffs.length - state.found.size;
     toast(`Found: ${hit.label} (+${gain})${left ? ` · ${left} to go` : ''}`);
     if (state.found.size === level().diffs.length) { updateHud(); completeLevel(); return; }
@@ -300,13 +409,25 @@ function markAt(side, x, y) {
       (d) => state.found.has(d.id) && Math.hypot(d.x - x, d.y - y) <= Math.max(d.r, 24),
     );
     if (already) { toast('Already found that one.'); return; }
+    // near miss: just outside a ring — gentler penalty, and a nudge
+    const warm = level().diffs.some(
+      (d) => !state.found.has(d.id) && Math.hypot(d.x - x, d.y - y) <= Math.max(d.r, 24) + 34,
+    );
     state.mistakes += 1;
     state.streak = 0;
-    state.score = Math.max(0, state.score - 30);
-    state.penalty += 3;
     state.misses.push({ side, x, y, until: now + 650 });
+    shakeCanvas(side);
     sfx.miss();
-    toast('Not a difference — −30 pts, +3s.', true);
+    if (warm) {
+      state.score = Math.max(0, state.score - 10);
+      addPopup(side, x, y, '−10 warm!', '#d98a00');
+      toast('Warm — a difference is very close to that spot. −10 pts.', true);
+    } else {
+      state.score = Math.max(0, state.score - 30);
+      state.penalty += 3;
+      addPopup(side, x, y, '−30', '#e4572e');
+      toast('Not a difference — −30 pts, +3s.', true);
+    }
   }
   updateHud();
 }
@@ -321,7 +442,9 @@ function useHint() {
   state.score = Math.max(0, state.score - 60);
   state.hintPulse = { diff: pick, until: performance.now() + 2600 };
   sfx.hint();
-  toast('Hint: watch the pulsing ring (−60 pts).');
+  const zone = `${pick.y < H / 2 ? 'top' : 'bottom'}-${pick.x < W / 2 ? 'left' : 'right'}`;
+  addPopup('right', pick.x, pick.y, '−60', '#d98a00');
+  toast(`Hint: watch the pulsing ring in the ${zone} area (−60 pts).`);
   updateHud();
 }
 
@@ -367,7 +490,8 @@ stage.addEventListener('keydown', (ev) => {
 function togglePause() {
   if (!state.playing || state.complete) return;
   state.paused = !state.paused;
-  toast(state.paused ? 'Paused.' : 'Resumed.');
+  $('stage').classList.toggle('paused', state.paused);
+  toast(state.paused ? 'Paused — the pictures are hidden until you resume.' : 'Resumed.');
   updateHud();
 }
 
@@ -384,7 +508,10 @@ $('btn-sound').addEventListener('click', () => {
 });
 $('btn-primary').addEventListener('click', () => {
   if (state.complete) {
-    if (state.levelIndex === LEVELS.length - 1) { state.totalScore = 0; startLevel(0); }
+    if (state.levelIndex === LEVELS.length - 1) {
+      state.totalScore = 0; state.totalTime = 0; state.totalMistakes = 0; state.totalHints = 0;
+      startLevel(0);
+    }
     else startLevel(state.levelIndex + 1);
   } else startLevel(state.levelIndex);
 });
@@ -406,6 +533,10 @@ function loop(now) {
     }
   }
   state.misses = state.misses.filter((m) => now < m.until + 100);
+  if (!FROZEN) {
+    state.popups = state.popups.filter((p) => now - p.born < 1200);
+    state.bursts = state.bursts.filter((b) => now - b.born < 700);
+  }
   render(now);
   requestAnimationFrame(loop);
 }
@@ -418,16 +549,22 @@ function applyShot() {
     startLevel(0);
     state.found.add('apple'); state.found.add('can');
     state.score = 215; state.streak = 2; state.elapsed = 47;
+    addPopup('right', 436, 450, '+115', '#1d7a6e');
+    addBurst(436, 450);
   } else if (SHOT === 'found') {
-    startLevel(2);
+    startLevel(3);
     state.found.add('clock'); state.found.add('lamp'); state.found.add('menu');
     state.score = 330; state.streak = 3; state.elapsed = 64;
     state.hintPulse = { diff: level().diffs.find((d) => d.id === 'catspot'), until: performance.now() + 60000 };
     state.hintsLeft = 2; state.hintsUsed = 1;
-  } else if (SHOT === 'night') {
-    startLevel(3);
-    state.found.add('lantern'); state.found.add('moon');
-    state.score = 215; state.streak = 2; state.elapsed = 58;
+    addPopup('right', 560, 92, '+130', '#1d7a6e');
+    addBurst(560, 92);
+  } else if (SHOT === 'beach') {
+    startLevel(1);
+    state.found.add('umbrella'); state.found.add('sail'); state.found.add('kite');
+    state.score = 345; state.streak = 3; state.elapsed = 52;
+    addPopup('right', 250, 400, '+130', '#1d7a6e');
+    addBurst(250, 400);
   } else if (SHOT === 'win') {
     startLevel(0);
     for (const d of level().diffs) state.found.add(d.id);
@@ -444,11 +581,12 @@ function applyShot() {
 // every circle. Used by the maker's play-test to prove rings match paint.
 function auditLevel(i) {
   const lv = LEVELS[i];
+  const ids = new Set(lv.diffs.map((d) => d.id));
   const mk = (side) => {
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
-    lv.paint(ctx, side === 'right' ? () => true : () => false, 0);
+    lv.paint(ctx, side === 'right' ? (id) => ids.has(id) : () => false, 0);
     return ctx.getImageData(0, 0, W, H).data;
   };
   const a = mk('left'), b = mk('right');
@@ -479,8 +617,9 @@ $('btn-sound').textContent = state.sound ? 'Sound: on' : 'Sound: off';
 showOverlay({
   kicker: 'A spot-the-difference game',
   title: 'Double Take',
-  body: `Two pictures, ${TOTAL_DIFFS} sneaky changes across eight scenes. Find them all, chain streaks, and beat the par time.`,
+  body: `Two pictures, ${TOTAL_DIFFS} sneaky changes across twelve scenes. Find them all, chain streaks, and beat the par time.`,
   primary: 'Play',
+  instructions: true,
 });
 applyShot();
 updateHud();

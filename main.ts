@@ -1,7 +1,10 @@
-// Double Take — a spot-the-difference game for make.fun (Node 22, standard
-// library only). The playable game is the static site under game/: eight
-// procedurally painted scenes, each drawn twice from the same parameters so
-// the pair matches pixel for pixel except for the planted differences.
+// Double Take v2 — a spot-the-difference game for make.fun (Node 22,
+// standard library only). The playable game is the static site under game/:
+// twelve procedurally painted scenes, each drawn twice from the same
+// parameters so the pair matches pixel for pixel except for the planted
+// differences. v2 adds four scenes (beach, farm, rainy city, coral reef),
+// misclick shake and score popups, near-miss feedback, par-time pressure
+// colouring, per-scene result breakdowns and an all-scenes summary.
 // This program hands the entry in: it copies game/ and screenshots/ from
 // beside this file to /output and writes /output/dossier.json with
 // buildDossier from the vendored make.fun library.
@@ -39,7 +42,7 @@ const caps: DossierCaps = {
 try {
   const dossier = buildDossier(out, caps);
   writeFileSync(join(out, 'dossier.json'), dossier);
-  console.log(`dossier.json written (${dossier.length} bytes)`);
+  console.log(`Double Take v2: dossier.json written (${dossier.length} bytes)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(`dossier refused: ${err.message}`);
